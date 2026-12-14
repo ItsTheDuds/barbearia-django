@@ -2,7 +2,13 @@
 
 Agenda de uma barbearia com um profissional. O barbeiro abre horários de 30 minutos. O cliente escolhe uma vaga e um serviço, corte de cabelo ou barba. A vaga sai da lista assim que a reserva é salva.
 
-**SENAI Aparecida de Goiânia · Técnico em Desenvolvimento de Sistemas · Programação de Aplicativos · N3**
+**SENAI Aparecida de Goiânia · Programação de Aplicativos · N3**
+
+| Identificação | Dados |
+| --- | --- |
+| Estudante | Eduardo dos Santos Martins |
+| Curso | Técnico em Desenvolvimento de Sistemas |
+| Data de entrega | 14/12/2026 |
 
 [Instalação](#como-executar) · [Banco de dados](#banco-de-dados) · [Conclusão do atendimento](#como-concluir-um-atendimento) · [Testes](#testes-e-checklist) · [Roteiro da defesa](#roteiro-da-defesa) · [Diário de IA](DIARIO_IA.md)
 
@@ -192,4 +198,4 @@ python manage.py test agenda.tests.AgendaTests.test_conclusao_e_historico_por_cl
 
 ## Uso de IA
 
-O [diário de uso de IA](DIARIO_IA.md) reúne os pedidos resumidos, os resultados e o espaço para registrar a avaliação do estudante sobre cada decisão.
+O [diário de uso de IA](DIARIO_IA.md) reúne os pedidos resumidos, os resultados e as justificativas do estudante para as decisões tomadas.
