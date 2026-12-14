@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="painel mx-auto">
+  <small>AGENDA ONLINE</small>
+  <h1>Entrar</h1>
+  <p>Use sua conta para acessar a agenda.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-dark w-100">Entrar</button>
+  </form>
+  <p class="mt-4 mb-0">Primeira vez aqui? <a href="{% url 'cadastro' %}">Criar conta</a></p>
+</section>
+{% endblock %}

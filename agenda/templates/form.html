@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="painel mx-auto">
+  <h1>{{ titulo }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-dark">Salvar</button>
+    <a class="btn" href="{% url 'inicio' %}">Voltar</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<small>ÁREA DO BARBEIRO</small>
+<div class="d-flex flex-wrap justify-content-between mb-3 align-items-center">
+  <h1>Minha agenda</h1>
+  <a class="btn btn-dark" href="{% url 'novo_horario' %}">+ Abrir horário</a>
+</div>
+{% for vaga in horarios %}
+  <article class="linha">
+    <strong class="me-auto">{{ vaga }}</strong>
+    {% if vaga.reserva %}
+      <span>{{ vaga.reserva.cliente }} · {{ vaga.reserva.get_servico_display }}</span>
+      <span class="badge text-bg-dark">Reservado</span>
+    {% else %}
+      <span class="text-success">Livre</span>
+      <a href="{% url 'editar_horario' vaga.pk %}">Editar</a>
+      <form method="post" action="{% url 'excluir_horario' vaga.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger">Excluir</button>
+      </form>
+    {% endif %}
+  </article>
+{% empty %}
+  <p>Abra o primeiro horário para receber agendamentos.</p>
+{% endfor %}
+{% endblock %}

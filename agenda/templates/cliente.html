@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<small>ÁREA DO CLIENTE</small>
+<h1>Meus agendamentos</h1>
+{% for reserva in reservas %}
+  <article class="linha">
+    <strong>{{ reserva.horario }}</strong>
+    <span class="me-auto">{{ reserva.get_servico_display }}</span>
+    <a href="{% url 'editar' reserva.pk %}">Editar</a>
+    <form method="post" action="{% url 'cancelar' reserva.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+    </form>
+  </article>
+{% empty %}
+  <p>Você ainda não tem agendamentos futuros.</p>
+{% endfor %}
+<h2 class="mt-5">Horários disponíveis</h2>
+<p>Escolha um horário para corte ou barba. Cada serviço dura 30 minutos.</p>
+<div class="row g-3">
+  {% for vaga in livres %}
+    <div class="col-sm-6 col-md-4">
+      <a class="vaga" href="{% url 'agendar' %}?vaga={{ vaga.pk }}">
+        {{ vaga.inicio|date:"l, d/m/Y"|capfirst }}
+        <strong class="d-block fs-3">{{ vaga.inicio|date:"H:i" }}</strong>
+        Agendar →
+      </a>
+    </div>
+  {% empty %}
+    <p>Sem vagas no momento. Consulte a agenda mais tarde.</p>
+  {% endfor %}
+</div>
+{% endblock %}

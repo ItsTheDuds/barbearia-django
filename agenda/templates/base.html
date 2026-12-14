@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barbearia Central</title>
+  <link rel="stylesheet" href="{% static 'bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'estilo.css' %}">
+</head>
+<body>
+  <header class="mb-4">
+    <nav class="container d-flex align-items-center gap-3 flex-wrap py-3">
+      <a class="marca me-auto" href="{% url 'inicio' %}">Barbearia Central</a>
+      {% if user.is_authenticated %}
+        <span>{{ user.username }}</span>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-light">Sair</button>
+        </form>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container pb-5">
+    {% for mensagem in messages %}<div role="status" class="alert alert-success">{{ mensagem }}</div>{% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>
