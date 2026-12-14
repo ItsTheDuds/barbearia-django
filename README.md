@@ -2,13 +2,24 @@
 
 Agenda de uma barbearia com um profissional. O barbeiro abre horários de 30 minutos. O cliente escolhe uma vaga e um serviço, corte de cabelo ou barba. A vaga sai da lista assim que a reserva é salva.
 
-**SENAI Aparecida de Goiânia · Programação de Aplicativos · N3**
+**SENAI Aparecida de Goiânia · Técnico em Desenvolvimento de Sistemas · Programação de Aplicativos · N3**
 
-[Instalação](#como-executar) · [Banco de dados](#banco-de-dados) · [Roteiro da defesa](#roteiro-da-defesa) · [Diário de IA](DIARIO_IA.md)
+[Instalação](#como-executar) · [Banco de dados](#banco-de-dados) · [Conclusão do atendimento](#como-concluir-um-atendimento) · [Testes](#testes-e-checklist) · [Roteiro da defesa](#roteiro-da-defesa) · [Diário de IA](DIARIO_IA.md)
 
 ## Como executar
 
-Use Python 3.12 e um terminal na pasta que contém `manage.py`. O projeto foi testado com Django 5.2.20 e SQLite. Só a instalação exige acesso à internet.
+O projeto usa Python 3.12, Django 5.2, SQLite e Bootstrap 5. O CSS está incluído no repositório para a demonstração funcionar offline após a instalação.
+
+### Obter o projeto
+
+Com o Git instalado, execute em um terminal
+
+```bash
+git clone https://github.com/ItsTheDuds/barbearia-django.git
+cd barbearia-django
+```
+
+Também é possível [baixar o ZIP](https://github.com/ItsTheDuds/barbearia-django/archive/refs/heads/main.zip), extrair e abrir o terminal na pasta que contém `manage.py`. Escolha abaixo os comandos do seu sistema.
 
 ### Windows com PowerShell
 
@@ -31,13 +42,15 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+### Primeiro acesso
+
 1. O ambiente virtual isola as bibliotecas. O comando `migrate` cria as tabelas no arquivo local `db.sqlite3`.
 2. Em `createsuperuser`, escolha o nome e a senha do barbeiro. A senha fica invisível durante a digitação. Guarde-a fora do repositório.
 3. Abra [a agenda](http://127.0.0.1:8000/) e entre com o superusuário. Para abrir ou editar uma vaga, digite a data em `DD/MM/AAAA` e selecione o horário em formato de 24 horas. A lista vai de 00:00 a 23:30 em intervalos de 30 minutos. Crie uma vaga futura antes de testar como cliente.
 4. Em uma janela anônima, abra [o cadastro](http://127.0.0.1:8000/cadastro/) e crie uma conta de cliente. Entre e escolha uma vaga.
 5. Use [o Django Admin](http://127.0.0.1:8000/admin/) com o superusuário para conferir os dados.
 
-Para parar, pressione **Ctrl+C**. Nas próximas vezes, execute apenas a linha de `runserver` usando o mesmo ambiente virtual. O banco continua salvo.
+Para parar, pressione **Ctrl+C**. Nas próximas vezes, execute apenas a linha de `runserver` usando o mesmo ambiente virtual. O banco continua salvo. Para atualizar uma cópia clonada, pare o servidor, execute `git pull --ff-only origin main`, repita os comandos de instalação das dependências e de migração e reinicie o servidor.
 
 > Projeto local de demonstração com DEBUG ativo. A chave de sessão é gerada em `.chave` no primeiro uso. Banco, chave e ambiente virtual ficam fora do Git. O superusuário tem acesso total ao admin e deve ficar com o responsável pela demonstração.
 
@@ -97,12 +110,14 @@ Ao abrir a página inicial, o Django procura a rota em `config/urls.py`, encontr
 | [agenda/migrations](agenda/migrations) | Guarda as instruções versionadas para criar as tabelas. |
 | [agenda/views.py](agenda/views.py) | **View** verifica o usuário, consulta o banco, salva dados e envia mensagens. |
 | [agenda/forms.py](agenda/forms.py) | ModelForm valida os campos. Na edição, Q combina as vagas livres com a vaga atual. |
-| [agenda/templates](agenda/templates) | **Template** gera HTML. base.html contém navegação e mensagens. login.html, form.html, cliente.html e barbeiro.html preenchem o bloco de conteúdo. |
+| [agenda/templates](agenda/templates) | **Template** gera HTML. base.html contém navegação e mensagens. login.html, form.html, cliente.html e barbeiro.html preenchem o bloco de conteúdo. Os dois painéis incluem historico.html. |
 | [agenda/static](agenda/static) | Bootstrap 5.3.3 com licença MIT e estilo.css para ajustes locais. |
 | [agenda/admin.py](agenda/admin.py) | Registra os dois modelos no painel administrativo nativo. |
 | [agenda/tests.py](agenda/tests.py) | TestCase simula requisições e verifica o banco temporário. |
 
 ## CRUD e permissões
+
+CRUD reúne as quatro operações básicas sobre os dados. O perfil conectado define o que pode ser feito na página inicial.
 
 | Ação | Barbeiro | Cliente |
 | --- | --- | --- |
@@ -121,7 +136,18 @@ Ao abrir a página inicial, o Django procura a rota em `config/urls.py`, encontr
 
 1. O cliente escolhe a vaga e o serviço, clica em **Confirmar agendamento** e confere a reserva em **Meus agendamentos**.
 2. A partir da hora marcada, o barbeiro atualiza a agenda. A reserva aparece em **Atendimentos pendentes**. Depois de realizar o serviço, ele clica em **Concluir atendimento**.
-3. A view concluir verifica a permissão, o horário e o estado da reserva. Ela altera o campo concluido para verdadeiro e mantém o registro no banco. Ambos os perfis podem consultar **Atendimentos concluídos**. Cada cliente vê apenas os seus.
+3. A função `concluir` verifica a permissão, o horário e o estado da reserva. Ela salva `concluido=True` e mantém o registro no banco. Ambos os perfis podem consultar **Atendimentos concluídos**. Cada cliente vê apenas os seus.
+
+| O que aparece para o barbeiro | Como o sistema decide | Ação disponível na agenda |
+| --- | --- | --- |
+| Livre | A vaga é futura e ainda não tem reserva | Editar ou excluir a vaga |
+| Reservado | Existe uma reserva e o horário ainda não chegou | Consultar cliente e serviço |
+| Atendimentos pendentes | O horário chegou e a reserva ainda está aberta | Concluir atendimento |
+| Atendimentos concluídos | O barbeiro registrou a conclusão | Consultar o histórico |
+
+**Por que o botão ainda não aparece?** Uma reserva das 15h30 fica em **Próximos horários** até as 15h29. A partir das 15h30, no horário de Brasília, atualize a página do barbeiro. O botão aparece em **Atendimentos pendentes**, acima dos próximos horários.
+
+Apenas a conclusão precisa de um campo próprio. O sistema identifica as outras situações pela hora atual e pela existência da reserva.
 
 Ao atualizar uma instalação anterior, execute `python manage.py migrate` antes de iniciar o servidor. A migração 0002 mantém as reservas existentes como pendentes até o barbeiro concluir os atendimentos.
 
@@ -155,6 +181,15 @@ O primeiro comando verifica a configuração. O segundo procura mudanças sem mi
 2. **Barbeiro.** Abra duas vagas amanhã, às 10h e 11h. Edite a segunda para 11h30. Tente cadastrar 10h de novo e mostre o erro.
 3. **Cliente.** Em janela anônima, reserve corte às 10h. Atualize a janela do barbeiro e mostre o nome do cliente e a ausência dos botões de edição daquela vaga.
 4. **Remarcação.** Troque para 11h30 e mostre que 10h voltou à lista. Confira a relação no admin. Cancele como cliente e exclua uma vaga livre como barbeiro.
-5. **Código.** Abra a função agendar, localize request.user e explique por que o cliente não escolhe o dono da reserva. Rode os testes e mostre o resultado.
+5. **Conclusão.** Para mostrar o botão ao vivo, abra e reserve uma terceira vaga antes da apresentação. Escolha um horário que já tenha chegado no momento da defesa. Atualize o painel do barbeiro, clique em **Concluir atendimento** e mostre o histórico nos dois perfis.
+6. **Código.** Abra `agendar` em [views.py](agenda/views.py), localize `request.user` e explique como a sessão identifica o cliente. Mostre a verificação de horário em `concluir`.
 
-Antes da entrega, confira o acesso do professor ao repositório, preencha nome, data e URL na ficha do SENAI e conclua o [diário de IA](DIARIO_IA.md).
+Se não houver uma reserva pendente, demonstre a regra com dois testes. O primeiro simula um horário passado e verifica o histórico. O segundo verifica que o servidor bloqueia a conclusão antecipada.
+
+```bash
+python manage.py test agenda.tests.AgendaTests.test_conclusao_e_historico_por_cliente agenda.tests.AgendaTests.test_reserva_futura_nao_pode_ser_concluida
+```
+
+## Uso de IA
+
+O [diário de uso de IA](DIARIO_IA.md) reúne os pedidos resumidos, os resultados e o espaço para registrar a avaliação do estudante sobre cada decisão.
