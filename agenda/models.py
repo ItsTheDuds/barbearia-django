@@ -36,6 +36,7 @@ class Horario(models.Model):
 class Agendamento(models.Model):
     """Reserva de um horário por um cliente."""
 
+    concluido = models.BooleanField("concluído", default=False, editable=False)
     SERVICOS = [("corte", "Corte de cabelo"), ("barba", "Barba")]
     cliente = models.ForeignKey(
         User, on_delete=models.PROTECT, limit_choices_to={"is_staff": False}

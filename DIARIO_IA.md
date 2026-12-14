@@ -1,6 +1,6 @@
 # Diário de bordo de uso de IA
 
-O desafio exige ao menos três interações reais. Há duas registradas até aqui. Preencha a decisão pessoal depois de revisar o código e executar os testes.
+O desafio exige ao menos três interações reais. Há três registradas até aqui. Preencha a decisão pessoal depois de revisar o código e executar os testes.
 
 ## 1. Planejamento e implementação da agenda
 
@@ -30,13 +30,14 @@ O desafio exige ao menos três interações reais. Há duas registradas até aqu
 
 **Minha decisão e justificativa** — A preencher pelo estudante.
 
-## 3. Próxima interação
+## 3. Conclusão do atendimento em models.py e views.py
 
-| Etapa e arquivo | Prompt realmente enviado | Resumo da resposta | O que mantive, corrigi ou adaptei e por quê |
-| --- | --- | --- | --- |
-| 3. | | | |
+**Pedido enviado**
 
-Sugestões para estudar antes de preencher as linhas
+> e para concluir o agendamento?
 
-- Em models.py, investigue o que mudaria ao trocar OneToOneField por ForeignKey. Relacione a resposta com o teste de reserva dupla.
-- Em views.py, investigue o risco de buscar uma reserva apenas pelo identificador. Confira o teste de isolamento entre clientes.
+**Resposta resumida** — A IA diferenciou a confirmação da reserva pelo cliente da conclusão do serviço pelo barbeiro. Criou o campo concluido, uma ação POST e o histórico por perfil.
+
+**Ponto para avaliar** — Compare concluir com cancelar. Por que guardar o registro depois do atendimento? Como a aplicação impede que um cliente conclua uma reserva ou veja o histórico de outra pessoa?
+
+**Minha decisão e justificativa** — A preencher pelo estudante.

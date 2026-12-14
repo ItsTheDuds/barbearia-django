@@ -5,7 +5,7 @@
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button class="btn btn-dark">Salvar</button>
+    <button class="btn btn-dark">{{ botao|default:"Salvar" }}</button>
     <a class="btn" href="{% url 'inicio' %}">Voltar</a>
   </form>
 </section>

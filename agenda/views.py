@@ -24,12 +24,22 @@ def cadastro(request):
 @login_required
 def inicio(request):
     """Mostra a agenda do barbeiro ou as reservas do cliente conectado."""
-    vagas = Horario.objects.filter(inicio__gt=timezone.now())
+    agora = timezone.now()
+    vagas = Horario.objects.filter(inicio__gt=agora)
+    anteriores = (
+        Agendamento.objects.filter(horario__inicio__lte=agora)
+        .select_related("horario", "cliente")
+        .order_by("-horario__inicio")
+    )
     if request.user.is_staff:
         return render(
             request,
             "barbeiro.html",
-            {"horarios": vagas.select_related("reserva__cliente")},
+            {
+                "horarios": vagas.select_related("reserva__cliente"),
+                "pendentes": anteriores.filter(concluido=False),
+                "historico": anteriores.filter(concluido=True),
+            },
         )
     reservas = Agendamento.objects.filter(
         cliente=request.user, horario__inicio__gt=timezone.now()
@@ -37,7 +47,11 @@ def inicio(request):
     return render(
         request,
         "cliente.html",
-        {"reservas": reservas, "livres": vagas.filter(reserva__isnull=True)},
+        {
+            "reservas": reservas,
+            "livres": vagas.filter(reserva__isnull=True),
+            "historico": anteriores.filter(cliente=request.user, concluido=True),
+        },
     )
 
 
@@ -101,7 +115,7 @@ def agendar(request, pk=None):
             except IntegrityError:
                 form.add_error(None, "Vaga indisponível. Escolha outro horário.")
             else:
-                messages.success(request, "Agendamento salvo.")
+                messages.success(request, "Agendamento confirmado.")
                 return redirect("inicio")
     else:
         form = AgendamentoForm(
@@ -109,7 +123,10 @@ def agendar(request, pk=None):
             initial={"horario": request.GET.get("vaga")} if not reserva else {},
         )
     titulo = "Editar agendamento" if reserva else "Agendar serviço"
-    return render(request, "form.html", {"form": form, "titulo": titulo})
+    botao = "Salvar alterações" if reserva else "Confirmar agendamento"
+    return render(
+        request, "form.html", {"form": form, "titulo": titulo, "botao": botao}
+    )
 
 
 @login_required
@@ -121,4 +138,19 @@ def cancelar(request, pk):
     )
     reserva.delete()
     messages.success(request, "Agendamento cancelado.")
+    return redirect("inicio")
+
+
+@login_required
+@require_POST
+def concluir(request, pk):
+    """Permite ao barbeiro finalizar uma reserva a partir do horário marcado."""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Área do barbeiro.")
+    reserva = get_object_or_404(
+        Agendamento, pk=pk, concluido=False, horario__inicio__lte=timezone.now()
+    )
+    reserva.concluido = True
+    reserva.save(update_fields=["concluido"])
+    messages.success(request, "Atendimento concluído.")
     return redirect("inicio")

@@ -4,6 +4,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("reservas/<int:pk>/concluir/", views.concluir, name="concluir"),
     path("", views.inicio, name="inicio"),
     path("entrar/", LoginView.as_view(template_name="login.html"), name="login"),
     path("sair/", LogoutView.as_view(), name="logout"),

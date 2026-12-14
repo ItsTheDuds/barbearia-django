@@ -64,6 +64,7 @@ erDiagram
         int cliente_id FK
         int horario_id FK, UK
         string servico
+        boolean concluido
     }
 ```
 
@@ -80,7 +81,7 @@ erDiagram
 - `PROTECT` bloqueia a exclusão do horário ou do usuário enquanto existir uma reserva vinculada.
 - `choices` define os dois serviços diretamente no código. Ambos ocupam uma vaga. A agenda usa o fuso de Brasília.
 - `__str__` define o texto mostrado nas listas do admin e no seletor de horários.
-- O painel mostra apenas atendimentos futuros. Os passados permanecem no banco. Cancelamentos apagam a reserva, sem histórico de cancelamento.
+- O painel separa horários futuros e atendimentos concluídos. O barbeiro também vê reservas passadas pendentes. Cancelamentos apagam a reserva, sem histórico de cancelamento.
 - Há uma agenda única compartilhada pelas contas de equipe. Para vários barbeiros independentes seria preciso associar cada vaga ao profissional e tornar único o par profissional e início.
 
 ## Como o Django monta a página
@@ -116,6 +117,14 @@ Ao abrir a página inicial, o Django procura a rota em `config/urls.py`, encontr
 
 **Como o formulário é protegido?** Toda operação que altera dados usa POST com `{% csrf_token %}`. O Django confere o token. As views protegidas exigem login. O servidor verifica as permissões mesmo se alguém digitar a URL manualmente.
 
+## Como concluir um atendimento
+
+1. O cliente escolhe a vaga e o serviço, clica em **Confirmar agendamento** e confere a reserva em **Meus agendamentos**.
+2. A partir da hora marcada, o barbeiro atualiza a agenda. A reserva aparece em **Atendimentos pendentes**. Depois de realizar o serviço, ele clica em **Concluir atendimento**.
+3. A view concluir verifica a permissão, o horário e o estado da reserva. Ela altera o campo concluido para verdadeiro e mantém o registro no banco. Ambos os perfis podem consultar **Atendimentos concluídos**. Cada cliente vê apenas os seus.
+
+Ao atualizar uma instalação anterior, execute `python manage.py migrate` antes de iniciar o servidor. A migração 0002 mantém as reservas existentes como pendentes até o barbeiro concluir os atendimentos.
+
 ## Testes e checklist
 
 No Windows, substitua `python` por `.\.venv\Scripts\python.exe` se o ambiente estiver desativado.
@@ -126,7 +135,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-O primeiro comando verifica a configuração. O segundo procura mudanças sem migração. O terceiro executa 12 testes em um banco temporário. O resultado esperado é **OK**.
+O primeiro comando verifica a configuração. O segundo procura mudanças sem migração. O terceiro executa 14 testes em um banco temporário. O resultado esperado é **OK**.
 
 | Critério do desafio | Verificação | Evidência |
 | --- | --- | --- |

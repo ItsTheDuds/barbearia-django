@@ -153,3 +153,33 @@ class AgendaTests(TestCase):
             resposta = self.client.post("/horarios/novo/", {"data": dia, "hora": hora})
             self.assertTrue(resposta.context["form"].errors)
         self.assertEqual(Horario.objects.count(), 1)
+
+    def test_conclusao_e_historico_por_cliente(self):
+        reserva = self.reservar()
+        Horario.objects.filter(pk=self.vaga.pk).update(
+            inicio=self.amanha - timedelta(days=2)
+        )
+        url = reverse("concluir", args=[reserva.pk])
+        self.client.force_login(self.ana)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.client.force_login(self.barbeiro)
+        self.assertContains(self.client.get("/"), "Concluir atendimento")
+        self.assertEqual(self.client.get(url).status_code, 405)
+        resposta = self.client.post(url, follow=True)
+        self.assertContains(resposta, "Atendimentos concluídos")
+        self.assertNotContains(resposta, "Concluir atendimento")
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.ana)
+        self.assertContains(self.client.get("/"), "Concluído")
+        self.client.force_login(self.bia)
+        self.assertNotContains(self.client.get("/"), "Concluído")
+
+    def test_reserva_futura_nao_pode_ser_concluida(self):
+        self.client.force_login(self.ana)
+        self.assertContains(self.client.get("/agendar/"), "Confirmar agendamento")
+        reserva = self.reservar()
+        self.client.force_login(self.barbeiro)
+        url = reverse("concluir", args=[reserva.pk])
+        self.assertEqual(self.client.post(url).status_code, 404)
+        reserva.refresh_from_db()
+        self.assertFalse(reserva.concluido)

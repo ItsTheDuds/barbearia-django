@@ -1,0 +1,11 @@
+{% if historico %}
+  <h2 class="mt-5">Atendimentos concluídos</h2>
+  {% for reserva in historico %}
+    <article class="linha">
+      <strong class="me-auto">{{ reserva.horario }}</strong>
+      {% if user.is_staff %}<span>{{ reserva.cliente }}</span>{% endif %}
+      <span>{{ reserva.get_servico_display }}</span>
+      <span class="badge text-bg-success">Concluído</span>
+    </article>
+  {% endfor %}
+{% endif %}
