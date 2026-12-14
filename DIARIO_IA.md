@@ -1,0 +1,31 @@
+# Diário de bordo de uso de IA
+
+O desafio exige ao menos três interações reais. Há uma registrada até aqui. Preencha a decisão pessoal depois de revisar o código e executar os testes.
+
+## 1. Planejamento e implementação da agenda
+
+**Pedido enviado** (sem o marcador da integração GitHub)
+
+> utilizando as regras desse desafio final de conclusão da UC do senai, faremos um projeto em django sobre uma barbearia. quero que o projeto seja o mais simples possivel, tanto em front quanto em backend para a apresentacao. Tambem quero documentado corretamente e utilizando o sistema do proprio github do readme quero que mostre o modelamento do banco de dados e explique cada parte do projeto. Quero que utilize o proprio login do django, junto de seu admin. Quero o maximo de clareza possivel para explicar.
+>
+> Sobre o projeto, vai ser so de agendamento de uma barbearia, vamos criar o repositorio e faze-lo funcionar. Vai ter a parte do cliente e do barbeiro, com seus respectivos servicos
+>
+> Cliente vai marcar o corte baseado no horario disponivel que o barbeiro deixar
+
+**Resposta resumida** — A IA gerou a implementação, os testes e a documentação. Propôs uma agenda única, vagas de 30 minutos, dois serviços fixos, login nativo e relação um para um entre vaga e reserva.
+
+**Ponto para avaliar** — A agenda única simplifica a demonstração, mas todos os usuários de equipe compartilham os mesmos horários. Verifique se esse limite atende ao tema.
+
+**Minha decisão e justificativa** — A preencher pelo estudante.
+
+## 2 e 3. Próximas interações
+
+| Etapa e arquivo | Prompt realmente enviado | Resumo da resposta | O que mantive, corrigi ou adaptei e por quê |
+| --- | --- | --- | --- |
+| 2. | | | |
+| 3. | | | |
+
+Sugestões para estudar antes de preencher as linhas
+
+- Em models.py, investigue o que mudaria ao trocar OneToOneField por ForeignKey. Relacione a resposta com o teste de reserva dupla.
+- Em views.py, investigue o risco de buscar uma reserva apenas pelo identificador. Confira o teste de isolamento entre clientes.
