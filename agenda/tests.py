@@ -62,14 +62,16 @@ class AgendaTests(TestCase):
         self.assertContains(self.client.get("/"), "Minha agenda")
         self.assertEqual(self.client.get("/admin/").status_code, 200)
         data = self.amanha.replace(hour=11)
-        self.client.post("/horarios/novo/", {"inicio": data.strftime("%Y-%m-%dT%H:%M")})
+        self.client.post(
+            "/horarios/novo/", {"data": data.strftime("%d/%m/%Y"), "hora": "11:00"}
+        )
         vaga = Horario.objects.get(inicio=data)
         self.client.post(
             reverse("editar_horario", args=[vaga.pk]),
-            {"inicio": data.replace(hour=12).strftime("%Y-%m-%dT%H:%M")},
+            {"data": data.strftime("%d/%m/%Y"), "hora": "12:30"},
         )
         vaga.refresh_from_db()
-        self.assertEqual(vaga.inicio, data.replace(hour=12))
+        self.assertEqual(vaga.inicio, data.replace(hour=12, minute=30))
         self.client.post(reverse("excluir_horario", args=[vaga.pk]))
         self.assertEqual(Horario.objects.count(), 1)
 
@@ -125,10 +127,29 @@ class AgendaTests(TestCase):
         resposta = self.client.post("/agendar/", {"horario": "abc", "servico": "outro"})
         self.assertTrue(resposta.context["form"].errors)
         self.client.force_login(self.barbeiro)
-        resposta = self.client.post("/horarios/novo/", {"inicio": "ontem"})
+        resposta = self.client.post(
+            "/horarios/novo/", {"data": "ontem", "hora": "10:00"}
+        )
         self.assertTrue(resposta.context["form"].errors)
 
     def test_csrf(self):
         navegador = Client(enforce_csrf_checks=True)
         navegador.force_login(self.ana)
         self.assertEqual(navegador.post("/agendar/").status_code, 403)
+
+    def test_edicao_exibe_data_brasileira_e_meias_horas(self):
+        self.client.force_login(self.barbeiro)
+        resposta = self.client.get(reverse("editar_horario", args=[self.vaga.pk]))
+        self.assertContains(resposta, self.amanha.strftime("%d/%m/%Y"))
+        self.assertContains(resposta, 'value="10:00" selected')
+        self.assertContains(resposta, 'value="15:30"')
+        self.assertNotContains(resposta, 'value="15:31"')
+        self.assertContains(resposta, "<option ", count=49)
+
+    def test_bloqueia_minutos_invalidos_data_invertida_e_duplicidade(self):
+        self.client.force_login(self.barbeiro)
+        data = self.amanha.strftime("%d/%m/%Y")
+        for dia, hora in [(data, "15:31"), ("12/20/2099", "15:30"), (data, "10:00")]:
+            resposta = self.client.post("/horarios/novo/", {"data": dia, "hora": hora})
+            self.assertTrue(resposta.context["form"].errors)
+        self.assertEqual(Horario.objects.count(), 1)

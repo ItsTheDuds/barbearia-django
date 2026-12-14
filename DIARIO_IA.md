@@ -1,6 +1,6 @@
 # Diário de bordo de uso de IA
 
-O desafio exige ao menos três interações reais. Há uma registrada até aqui. Preencha a decisão pessoal depois de revisar o código e executar os testes.
+O desafio exige ao menos três interações reais. Há duas registradas até aqui. Preencha a decisão pessoal depois de revisar o código e executar os testes.
 
 ## 1. Planejamento e implementação da agenda
 
@@ -18,11 +18,22 @@ O desafio exige ao menos três interações reais. Há uma registrada até aqui.
 
 **Minha decisão e justificativa** — A preencher pelo estudante.
 
-## 2 e 3. Próximas interações
+## 2. Formulário do barbeiro em agenda/forms.py
+
+**Pedido enviado**
+
+> tem como colocar dia mes ano? e so dar a opcao de escolher de meia em meia hora?
+
+**Resposta resumida** — A IA separou a data em DD/MM/AAAA e a lista de horários em intervalos de 30 minutos. O formulário combina os dois valores antes de salvar no campo inicio. Testes verificam a edição e a rejeição de minutos inválidos.
+
+**Ponto para avaliar** — O navegador da captura exibia mês antes do dia e permitia digitar 15:31. Compare o campo anterior com a lista e explique por que a validação no servidor continua importante.
+
+**Minha decisão e justificativa** — A preencher pelo estudante.
+
+## 3. Próxima interação
 
 | Etapa e arquivo | Prompt realmente enviado | Resumo da resposta | O que mantive, corrigi ou adaptei e por quê |
 | --- | --- | --- | --- |
-| 2. | | | |
 | 3. | | | |
 
 Sugestões para estudar antes de preencher as linhas

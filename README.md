@@ -33,7 +33,7 @@ python manage.py runserver
 
 1. O ambiente virtual isola as bibliotecas. O comando `migrate` cria as tabelas no arquivo local `db.sqlite3`.
 2. Em `createsuperuser`, escolha o nome e a senha do barbeiro. A senha fica invisível durante a digitação. Guarde-a fora do repositório.
-3. Abra [a agenda](http://127.0.0.1:8000/) e entre com o superusuário. Crie uma vaga futura antes de testar como cliente.
+3. Abra [a agenda](http://127.0.0.1:8000/) e entre com o superusuário. Para abrir ou editar uma vaga, digite a data em `DD/MM/AAAA` e selecione o horário em formato de 24 horas. A lista vai de 00:00 a 23:30 em intervalos de 30 minutos. Crie uma vaga futura antes de testar como cliente.
 4. Em uma janela anônima, abra [o cadastro](http://127.0.0.1:8000/cadastro/) e crie uma conta de cliente. Entre e escolha uma vaga.
 5. Use [o Django Admin](http://127.0.0.1:8000/admin/) com o superusuário para conferir os dados.
 
@@ -126,7 +126,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-O primeiro comando verifica a configuração. O segundo procura mudanças sem migração. O terceiro executa 10 testes em um banco temporário. O resultado esperado é **OK**.
+O primeiro comando verifica a configuração. O segundo procura mudanças sem migração. O terceiro executa 12 testes em um banco temporário. O resultado esperado é **OK**.
 
 | Critério do desafio | Verificação | Evidência |
 | --- | --- | --- |
